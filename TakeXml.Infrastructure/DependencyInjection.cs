@@ -1,0 +1,25 @@
+﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
+using TakeXml.Application.Interfaces.Queue;
+using TakeXml.Infrastructure.Queue;
+using TakeXml.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+using TakeXml.Application.Interfaces.Repositories;
+using TakeXml.Infrastructure.Repositories;
+
+namespace TakeXml.Infrastructure
+{
+    public static class DependencyInjection
+    {
+        public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+        {
+            services.AddDbContext<TakeXmlDbContext>(options => options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+
+            services.AddScoped<IMessagePublisher, MessagePublisher>();
+
+            services.AddScoped<IXmlFileRepository, XmlFileRepository>();
+
+            return services;
+        }
+    }
+}

@@ -1,0 +1,10 @@
+.vs
+.env
+TakeXml.Api/bin
+TakeXml.Api/obj
+TakeXml.Application/bin
+TakeXml.Application/obj
+TakeXml.Domain/bin
+TakeXml.Domain/obj
+TakeXml.Infrastructure/bin
+TakeXml.Infrastructure/obj
