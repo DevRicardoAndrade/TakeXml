@@ -1,12 +1,13 @@
+
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
-COPY . ./
+WORKDIR /src
+
+COPY . .
 
 RUN dotnet restore TakeXml.Api/TakeXml.Api.csproj
 
-WORKDIR /TakeXml.Api
-
-RUN dotnet publish TakeXml.Api.csproj \
+RUN dotnet publish TakeXml.Api/TakeXml.Api.csproj \
     -c Debug \
     -o /app/publish \
     --no-restore
@@ -18,8 +19,8 @@ WORKDIR /app
 
 COPY --from=build /app/publish .
 
-EXPOSE 8080
+ENV ASPNETCORE_URLS=http://+:8080
 
-ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
 
 ENTRYPOINT ["dotnet", "TakeXml.Api.dll"]
