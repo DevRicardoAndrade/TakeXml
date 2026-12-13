@@ -1,5 +1,7 @@
 services:
   takexml.api:
+    labels:
+      com.microsoft.visual-studio.project-name: "TakeXml.Api"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_HTTP_PORTS=8080

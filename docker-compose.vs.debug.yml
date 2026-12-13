@@ -1,0 +1,4 @@
+services:
+  takexml.api:
+    build:
+      target: base
