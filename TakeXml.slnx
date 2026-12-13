@@ -1,12 +1,6 @@
 <Solution>
-  <Folder Name="/docker/" />
-  <Folder Name="/docs/" />
-  <Folder Name="/src/">
-    <Project Path="TakeXml.Api/TakeXml.Api.csproj" Id="c516c5a4-1487-4237-a8ab-5b47349204cf" />
-    <Project Path="TakeXml.Application/TakeXml.Application.csproj" Id="9391bc50-b533-4152-b4b7-5d4d009571f2" />
-    <Project Path="TakeXml.Domain/TakeXml.Domain.csproj" Id="e1090ec9-f407-4e25-a248-0bb7e4134918" />
-    <Project Path="TakeXml.Infrastructure/TakeXml.Infrastructure.csproj" Id="6d9767f2-aaf3-40b1-9df3-d4bf631b412d" />
-  </Folder>
-  <Folder Name="/src/WebApp/" />
-  <Folder Name="/tests/" />
+  <Project Path="TakeXml.Api/TakeXml.Api.csproj" Id="c516c5a4-1487-4237-a8ab-5b47349204cf" />
+  <Project Path="TakeXml.Application/TakeXml.Application.csproj" Id="9391bc50-b533-4152-b4b7-5d4d009571f2" />
+  <Project Path="TakeXml.Domain/TakeXml.Domain.csproj" Id="e1090ec9-f407-4e25-a248-0bb7e4134918" />
+  <Project Path="TakeXml.Infrastructure/TakeXml.Infrastructure.csproj" Id="6d9767f2-aaf3-40b1-9df3-d4bf631b412d" />
 </Solution>

@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TakeXml.Api.Response;
+using TakeXml.Application.Response;
 
 namespace TakeXml.Api.Controllers
 {
