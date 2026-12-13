@@ -1,10 +1,31 @@
-.vs
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Environment variables and secrets
 .env
-TakeXml.Api/bin
-TakeXml.Api/obj
-TakeXml.Application/bin
-TakeXml.Application/obj
-TakeXml.Domain/bin
-TakeXml.Domain/obj
-TakeXml.Infrastructure/bin
-TakeXml.Infrastructure/obj
+.env.*
+!.env.example
+
+# Build outputs
+**/bin/
+**/obj/
+
+# Visual Studio generated files
+**/Debug/
+**/Release/
+
+# Docker
+**/.docker/
+**/docker-compose.override.local.yml
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

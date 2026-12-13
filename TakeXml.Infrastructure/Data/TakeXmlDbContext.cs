@@ -1,7 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using TakeXml.Domain.Entities;
 
 namespace TakeXml.Infrastructure.Data
@@ -11,7 +8,6 @@ namespace TakeXml.Infrastructure.Data
         public TakeXmlDbContext(DbContextOptions<TakeXmlDbContext> options) : base(options)
         {
         }
-
         public DbSet<XmlFile> XmlFiles { get; set; }    
     }
 }

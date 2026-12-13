@@ -15,6 +15,10 @@ namespace TakeXml.Infrastructure
         {
             services.AddDbContext<TakeXmlDbContext>(options => options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
 
+            services.Configure<RabbitMQSettings>(configuration.GetSection("RabbitMQ"));
+
+            services.AddSingleton<QueueManager>();
+
             services.AddScoped<IMessagePublisher, MessagePublisher>();
 
             services.AddScoped<IXmlFileRepository, XmlFileRepository>();

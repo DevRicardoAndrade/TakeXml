@@ -1,32 +1,31 @@
-﻿using RabbitMQ.Client;
-using System;
-using System.Collections.Generic;
-using System.Runtime;
-using System.Text;
+﻿using Microsoft.Extensions.Options;
+using RabbitMQ.Client;
 
 namespace TakeXml.Infrastructure.Queue
 {
     public class QueueManager
     {
-        public string HostName { get; private set; }
-        public int Port { get; private set; }
-        public string UserName { get; private set; }
-        public string Password { get; private set; }
-        public string VirtualHost { get; private set; }
-        public string QueueName { get; private set; }
-
+        public string HostName { get; }
+        public int Port { get; }
+        public string UserName { get; }
+        private string _password;
+        public string VirtualHost { get; }
+        public string QueueName { get; }
         private IConnection? _connection;
         private IChannel? _channel;
 
-        public QueueManager(string hostName, int port, string userName, string password, string virtualHost, string queueName)
+        public QueueManager(IOptions<RabbitMQSettings> options)
         {
-            HostName = hostName;
-            Port = port;
-            UserName = userName;
-            Password = password;
-            VirtualHost = virtualHost;
-            QueueName = queueName;
+            var settings = options.Value;
+
+            HostName = settings.Host;
+            Port = settings.Port;
+            UserName = settings.UserName;
+            _password = settings.Password;
+            VirtualHost = settings.VirtualHost;
+            QueueName = settings.QueueName;
         }
+
 
         private async Task<IConnection> FactoryConnection(CancellationToken cancellationToken)
         {
@@ -38,7 +37,7 @@ namespace TakeXml.Infrastructure.Queue
                 HostName = HostName,
                 Port = Port,
                 UserName = UserName,
-                Password = Password,
+                Password = _password,
                 VirtualHost = VirtualHost,
                 AutomaticRecoveryEnabled = true
             };
