@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using TakeXml.Application.Interfaces.Repositories;
 using TakeXml.Domain.Entities;
+using TakeXml.Domain.Enums;
 
 namespace TakeXml.Application.Services.Upload
 {
@@ -13,7 +14,7 @@ namespace TakeXml.Application.Services.Upload
             _repository = repository;
         }
 
-        public async Task<List<XmlFile>> Upload(List<IFormFile> xmls)
+        public async Task<List<XmlFile>> UploadAsync(List<IFormFile> xmls)
         {
             if(!Directory.Exists(XmlFolders.PendingFiles))
             {
@@ -51,6 +52,17 @@ namespace TakeXml.Application.Services.Upload
                 throw;
             }
             return xmlFiles;
+        }
+        public async Task<List<XmlFile>> ListPendingsAsync()
+        {
+            try
+            {
+                return await _repository.FindByStatusAsync(Status.PENDING);
+            }
+            catch
+            {
+                throw;
+            }
         }
     }
 }

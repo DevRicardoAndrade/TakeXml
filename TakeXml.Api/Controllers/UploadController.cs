@@ -25,8 +25,8 @@ namespace TakeXml.Api.Controllers
             }
             try
             {
-                await _uploadService.Upload(xmls);
-                return Ok();
+                var xmlsFiles = await _uploadService.UploadAsync(xmls);
+                return Ok(xmlsFiles);
             }
             catch(Exception ex)
             {
@@ -42,10 +42,19 @@ namespace TakeXml.Api.Controllers
             return Ok();
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetUploadedFiles()
+        [HttpGet("pendings")]
+        public async Task<IActionResult> GetPendingFiles()
         {
-            return Ok();
+            try
+            {
+                var pendingFiles = await _uploadService.ListPendingsAsync();
+                return Ok(pendingFiles);
+            }
+            catch(Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao tentar salvar arquivos XML");
+                return ServerError("Erro ao tentar salvar arquivos XML");
+            }
         }
 
 
