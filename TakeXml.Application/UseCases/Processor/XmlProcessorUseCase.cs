@@ -1,34 +1,20 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Text.Json;
 using TakeXml.Application.Exceptions;
 using TakeXml.Application.Interfaces.Repositories;
+using TakeXml.Application.Interfaces.Storage;
 using TakeXml.Domain.Entities;
 using TakeXml.Domain.Enums;
 
-namespace TakeXml.Application.Services.Processor
+namespace TakeXml.Application.UseCases.Processor
 {
-    public class XmlProcessorService
+    public class XmlProcessorUseCase
     {
         private readonly IServiceScopeFactory _scopeFactory;
         private IXmlFileRepository? _repository;
-        public XmlProcessorService(IServiceScopeFactory scopeFactory)
+        public XmlProcessorUseCase(IServiceScopeFactory scopeFactory)
         {
             _scopeFactory = scopeFactory;
-        }
-        private string MoveProcessedFile(string fileName, string oldFilePath)
-        {
-            if (!Directory.Exists(XmlFolders.ProcessedFiles))
-            {
-                Directory.CreateDirectory(XmlFolders.ProcessedFiles);
-            }
-            var newFilePath = Path.Combine(XmlFolders.ProcessedFiles, fileName);
-
-            File.Move(oldFilePath, newFilePath);
-
-            return newFilePath;
         }
         public async Task ExecuteAsync(string json)
         {
@@ -44,6 +30,11 @@ namespace TakeXml.Application.Services.Processor
                 if (_repository is null)
                     throw new Exception("Error while try get a repository.");
 
+                var storage = scope.ServiceProvider.GetRequiredService<IFileStorage>();
+
+                if (storage is null)
+                    throw new Exception("Erro while try get a storage.");
+
                 var xmlFile = JsonSerializer.Deserialize<XmlFile>(json);
 
                 if(xmlFile is null)
@@ -57,7 +48,7 @@ namespace TakeXml.Application.Services.Processor
                 await Task.Delay(5000);
 
                 xmlFile.Status = Status.FINISHED;
-                xmlFile.Path = MoveProcessedFile(xmlFile.Name, xmlFile.Path);
+                xmlFile.Path = storage.MoveXmlProcessed(xmlFile.Name, xmlFile.Path);
                 xmlFile.UpdatedAt = DateTime.Now;
                 await _repository.UpdateAsync(xmlFile);
             }

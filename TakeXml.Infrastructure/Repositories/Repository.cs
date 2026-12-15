@@ -13,7 +13,6 @@ namespace TakeXml.Infrastructure.Repositories
         {
             _context = context;
         }
-
         public async Task AddManyAsync(IEnumerable<T> entities)
         {
             await _context.Set<T>().AddRangeAsync(entities);

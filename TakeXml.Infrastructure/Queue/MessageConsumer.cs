@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using System.Text;
-using TakeXml.Application.Services.Processor;
+using TakeXml.Application.UseCases.Processor;
 
 namespace TakeXml.Infrastructure.Queue
 {
@@ -62,7 +62,7 @@ namespace TakeXml.Infrastructure.Queue
                 using var scope = _scopeFactory.CreateScope();
 
                 var xmlProcessorService = scope.ServiceProvider
-                    .GetRequiredService<XmlProcessorService>();
+                    .GetRequiredService<XmlProcessorUseCase>();
 
                 await xmlProcessorService.ExecuteAsync(message);
 

@@ -6,6 +6,8 @@ using TakeXml.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using TakeXml.Application.Interfaces.Repositories;
 using TakeXml.Infrastructure.Repositories;
+using TakeXml.Application.Interfaces.Storage;
+using TakeXml.Infrastructure.Storage;
 
 namespace TakeXml.Infrastructure
 {
@@ -20,7 +22,7 @@ namespace TakeXml.Infrastructure
             services.AddSingleton<QueueManager>();
 
             services.AddScoped<IMessagePublisher, MessagePublisher>();
-
+            services.AddScoped<IFileStorage, LocalFileStorage>();
             services.AddScoped<IXmlFileRepository, XmlFileRepository>();
 
             services.AddHostedService<MessageConsumer>();

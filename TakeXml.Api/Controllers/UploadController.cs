@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TakeXml.Application.Services.Upload;
+using TakeXml.Application.Request;
+using TakeXml.Application.UseCases.Upload;
 
 namespace TakeXml.Api.Controllers
 {
@@ -7,26 +8,31 @@ namespace TakeXml.Api.Controllers
     [Route("api/[controller]")]
     public class UploadController : AbstractController
     {
-        private readonly UploadService _uploadService;
         private readonly ILogger<UploadController> _logger;
 
-        public UploadController(UploadService uploadService, ILogger<UploadController> logger)
+        public UploadController(ILogger<UploadController> logger)
         {
-            _uploadService = uploadService;
             _logger = logger;
         }
 
         [HttpPost("xml")]
-        public async Task<IActionResult> UploadXml([FromForm] List<IFormFile> xmls)
+        public async Task<IActionResult> UploadXml([FromForm] List<IFormFile> files, [FromServices] UploadFilesUseCase handler)
         {
-            if(xmls is null || xmls.Count == 0)
+            if(files is null || files.Count == 0)
             {
                 return ClientError("Não foram informados arquivos válidos! Formatos Válidos [*.xml]");
             }
             try
             {
-                var xmlsFiles = await _uploadService.UploadAsync(xmls);
-                return Ok(xmlsFiles);
+                var xmlRequestFiles = files.Select(file =>
+                    new UploadXmlRequest(
+                        file.FileName,
+                        file.OpenReadStream(),
+                        file.Length)
+                    ).ToList();
+
+                var xmlsFiles = await handler.ExecuteAsync(xmlRequestFiles);
+                return Success(xmlsFiles, "Xmls importados com sucesso!");
             }
             catch(Exception ex)
             {
@@ -35,28 +41,5 @@ namespace TakeXml.Api.Controllers
             }
             
         }
-
-        [HttpDelete("xml/{id:int}")]
-        public async Task<IActionResult> DeleteXml(int id)
-        {
-            return Ok();
-        }
-
-        [HttpGet("pendings")]
-        public async Task<IActionResult> GetPendingFiles()
-        {
-            try
-            {
-                var pendingFiles = await _uploadService.ListPendingsAsync();
-                return Ok(pendingFiles);
-            }
-            catch(Exception ex)
-            {
-                _logger.LogError(ex, "Erro ao tentar salvar arquivos XML");
-                return ServerError("Erro ao tentar salvar arquivos XML");
-            }
-        }
-
-
     }
 }

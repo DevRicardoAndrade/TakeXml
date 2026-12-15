@@ -1,38 +1,33 @@
-﻿using Microsoft.AspNetCore.Http;
-using TakeXml.Application.Interfaces.Queue;
+﻿using TakeXml.Application.Interfaces.Queue;
 using TakeXml.Application.Interfaces.Repositories;
+using TakeXml.Application.Interfaces.Storage;
+using TakeXml.Application.Request;
 using TakeXml.Domain.Entities;
 using TakeXml.Domain.Enums;
 
-namespace TakeXml.Application.Services.Upload
+namespace TakeXml.Application.UseCases.Upload
 {
-    public class UploadService
+    public class UploadFilesUseCase
     {
         private readonly IXmlFileRepository _repository;
         private readonly IMessagePublisher _messagePublisher;
+        private readonly IFileStorage _fileStorage;
 
-        public UploadService(IXmlFileRepository repository, IMessagePublisher messagePublisher)
+        public UploadFilesUseCase(IXmlFileRepository repository, IMessagePublisher messagePublisher, IFileStorage fileStorage)
         {
             _repository = repository;
             _messagePublisher = messagePublisher;
+            _fileStorage = fileStorage;
         }
 
-        public async Task<List<XmlFile>> UploadAsync(List<IFormFile> xmls)
+        public async Task<List<XmlFile>> ExecuteAsync(List<UploadXmlRequest> xmls)
         {
-            if(!Directory.Exists(XmlFolders.PendingFiles))
-            {
-                Directory.CreateDirectory(XmlFolders.PendingFiles);
-            }
             var xmlFiles = new List<XmlFile>();
             var batchId = Guid.NewGuid();
             foreach (var xml in xmls)
-            {
-
+            { 
                 var newFileName =  $"{Guid.NewGuid().ToString()}.xml";
-                var path = Path.Combine(XmlFolders.PendingFiles, newFileName);
-                var stream = new FileStream(path, FileMode.Create);
-                await xml.CopyToAsync(stream);
-                stream.Close();
+                await _fileStorage.SaveXmlPendingAsync(xml.Content, newFileName);
 
                 var xmlFile = new XmlFile
                 (
@@ -40,7 +35,7 @@ namespace TakeXml.Application.Services.Upload
                     batchId,
                     newFileName,
                     xml.FileName,
-                    path,
+                    Path.Combine(XmlFolders.PendingFiles, newFileName),
                     xml.Length
                 );
 
@@ -63,8 +58,10 @@ namespace TakeXml.Application.Services.Upload
                         xmlFile.ErrorMessage = "Erro ao tentar enfileirar arquivos para processamento!";
                     }
                 }
-                if(xmlFiles.Any(x => x.Status == Status.ERROR))
-                    await _repository.UpdateManyAsync(xmlFiles.Where(x => x.Status == Status.ERROR));
+
+                var xmlFilesWithErros = xmlFiles.Where(x => x.Status == Status.ERROR).ToList();
+                if (xmlFilesWithErros.Any())
+                    await _repository.UpdateManyAsync(xmlFilesWithErros);
 
                 await _repository.CommitAsync();
             }
@@ -74,17 +71,6 @@ namespace TakeXml.Application.Services.Upload
                 throw;
             }
             return xmlFiles;
-        }
-        public async Task<List<XmlFile>> ListPendingsAsync()
-        {
-            try
-            {
-                return await _repository.FindByStatusAsync(Status.PENDING);
-            }
-            catch
-            {
-                throw;
-            }
         }
     }
 }
