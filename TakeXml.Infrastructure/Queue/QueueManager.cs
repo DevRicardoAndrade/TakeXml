@@ -5,6 +5,8 @@ namespace TakeXml.Infrastructure.Queue
 {
     public class QueueManager
     {
+        public const string XmlExchangeName = "takexml.exchange";
+        public const string XmlRoutingKey = "takexml.routingKey";
         public string HostName { get; }
         public int Port { get; }
         public string UserName { get; }
@@ -58,15 +60,28 @@ namespace TakeXml.Infrastructure.Queue
 
             _channel = await connection.CreateChannelAsync();
 
-            await _channel.QueueDeclareAsync(
-               queue: QueueName,
-               durable: true,
-               exclusive: false,
-               autoDelete: false,
-               arguments: null,
-               cancellationToken: cancellationToken
-           );
+            await _channel.ExchangeDeclareAsync(
+                exchange: XmlExchangeName,
+                type: ExchangeType.Direct,
+                durable: true,
+                autoDelete: false,
+                cancellationToken: cancellationToken
+            );
 
+            await _channel.QueueDeclareAsync(
+                queue: QueueName,
+                durable: true,
+                exclusive: false,
+                autoDelete: false,
+                arguments: null,
+                cancellationToken: cancellationToken
+            );
+            await _channel.QueueBindAsync(
+                queue: QueueName,
+                exchange: XmlExchangeName,
+                routingKey: XmlRoutingKey,
+                cancellationToken: cancellationToken
+            );
             return _channel;
         }
 
@@ -84,6 +99,13 @@ namespace TakeXml.Infrastructure.Queue
                 await _connection.DisposeAsync();
                 _connection = null;
             }
+        }
+        public void Dipose()
+        {
+            if (_channel is not null)
+                _channel.Dispose();
+            if (_connection is not null)
+                _connection.Dispose();
         }
     }
 }

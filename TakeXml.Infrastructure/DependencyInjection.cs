@@ -23,6 +23,8 @@ namespace TakeXml.Infrastructure
 
             services.AddScoped<IXmlFileRepository, XmlFileRepository>();
 
+            services.AddHostedService<MessageConsumer>();
+
             return services;
         }
     }

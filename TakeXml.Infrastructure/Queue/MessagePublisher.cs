@@ -1,5 +1,7 @@
 ﻿using RabbitMQ.Client;
 using System.Runtime.CompilerServices;
+using System.Text;
+using System.Text.Json;
 using TakeXml.Application.Interfaces.Queue;
 
 namespace TakeXml.Infrastructure.Queue
@@ -14,7 +16,7 @@ namespace TakeXml.Infrastructure.Queue
             _manager = manager;
         }
 
-        public async Task PublishAsync<T>(T message, CancellationToken cancellationToken = default)
+        public async Task PublishJsonAsync<T>(T message, CancellationToken cancellationToken = default)
         {
             await _semaphore.WaitAsync(cancellationToken);
 
@@ -22,7 +24,22 @@ namespace TakeXml.Infrastructure.Queue
             {
                 var channel = await _manager.FactoryChannel(cancellationToken);
 
-                
+                var json = JsonSerializer.Serialize(message);
+                var body = Encoding.UTF8.GetBytes(json);
+
+                var properties = new BasicProperties
+                {
+                    ContentType = "application/json",
+                    DeliveryMode = DeliveryModes.Persistent
+                };
+
+                await channel.BasicPublishAsync(
+                    exchange: QueueManager.XmlExchangeName,
+                    routingKey: QueueManager.XmlRoutingKey,
+                    mandatory: true,
+                    basicProperties: properties,
+                    body: body,
+                    cancellationToken: cancellationToken);
             }
             finally
             {

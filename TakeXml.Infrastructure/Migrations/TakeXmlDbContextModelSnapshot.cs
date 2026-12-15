@@ -36,6 +36,9 @@ namespace TakeXml.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long>("Length")
                         .HasColumnType("bigint");
 

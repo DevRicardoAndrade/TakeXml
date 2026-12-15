@@ -6,6 +6,6 @@ namespace TakeXml.Application.Interfaces.Queue
 {
     public interface IMessagePublisher
     {
-        Task PublishAsync<T> (T message, CancellationToken cancellationToken = default);
+        Task PublishJsonAsync<T> (T message, CancellationToken cancellationToken = default);
     }
 }

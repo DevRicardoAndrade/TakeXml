@@ -43,5 +43,17 @@ namespace TakeXml.Infrastructure.Repositories
                 _transaction = null;
             }
         }
+
+        public async Task UpdateManyAsync(IEnumerable<T> entities)
+        {
+            _context.Set<T>().UpdateRange(entities);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task UpdateAsync(T entity)
+        {
+            _context.Set<T>().Update(entity);
+            await _context.SaveChangesAsync();
+        }
     }
 }

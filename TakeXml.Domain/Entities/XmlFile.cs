@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Text;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using TakeXml.Domain.Enums;
 
 namespace TakeXml.Domain.Entities
@@ -28,9 +26,10 @@ namespace TakeXml.Domain.Entities
         public DateTime? UpdatedAt { get; set; } = null;
         [Required]
         public Status Status { get; set; } = Status.PENDING;
-
-        public XmlFile(Guid batchId, string name, string oldName, string path, long length)
+        public string? ErrorMessage { get; set; } = null;
+        public XmlFile(int id, Guid batchId, string name, string oldName, string path, long length)
         {
+            Id = id;
             BatchId = batchId;
             Name = name;
             OldName = oldName;
