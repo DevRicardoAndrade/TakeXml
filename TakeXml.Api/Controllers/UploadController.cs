@@ -22,13 +22,18 @@ namespace TakeXml.Api.Controllers
             {
                 return ClientError("Não foram informados arquivos válidos! Formatos Válidos [*.xml]");
             }
+            var streams = new List<Stream>();
             try
             {
                 var xmlRequestFiles = files.Select(file =>
-                    new UploadXmlRequest(
+                {
+                    var stream = file.OpenReadStream();
+                    streams.Add(stream);
+                    return new UploadXmlRequest(
                         file.FileName,
-                        file.OpenReadStream(),
-                        file.Length)
+                        stream,
+                        file.Length);
+                    }
                     ).ToList();
 
                 var xmlsFiles = await handler.ExecuteAsync(xmlRequestFiles);
@@ -39,7 +44,12 @@ namespace TakeXml.Api.Controllers
                 _logger.LogError(ex, "Erro ao tentar salvar arquivos XML");
                 return ServerError("Erro ao tentar salvar arquivos XML");
             }
-            
+            finally
+            {
+                foreach (var stream in streams)
+                    stream.Dispose();
+            }
+
         }
     }
 }
