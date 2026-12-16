@@ -26,7 +26,8 @@ namespace TakeXml.Infrastructure.Queue
         {
             if(_channel is not null)
             {
-                await _manager.CloseAndClearAsync();
+                await _manager.DisposeAsync();
+                _channel = null;
             }
             _channel = await _manager.FactoryChannel(cancellationToken);
 
@@ -76,9 +77,10 @@ namespace TakeXml.Infrastructure.Queue
 
         }
 
-        public override void Dispose()
+        public async override void Dispose()
         {
-            _manager.Dipose();
+            await _manager.DisposeAsync();
+            _channel = null;
             base.Dispose();
         }
     }

@@ -3,7 +3,7 @@ using RabbitMQ.Client;
 
 namespace TakeXml.Infrastructure.Queue
 {
-    public class QueueManager
+    public class QueueManager : IAsyncDisposable
     {
         public const string XmlExchangeName = "takexml.exchange";
         public const string XmlRoutingKey = "takexml.routingKey";
@@ -85,7 +85,7 @@ namespace TakeXml.Infrastructure.Queue
             return _channel;
         }
 
-       public async Task CloseAndClearAsync()
+        public async ValueTask DisposeAsync()
         {
             if (_channel is not null && _channel.IsOpen)
             {
@@ -99,13 +99,6 @@ namespace TakeXml.Infrastructure.Queue
                 await _connection.DisposeAsync();
                 _connection = null;
             }
-        }
-        public void Dipose()
-        {
-            if (_channel is not null)
-                _channel.Dispose();
-            if (_connection is not null)
-                _connection.Dispose();
         }
     }
 }

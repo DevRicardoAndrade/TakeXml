@@ -13,7 +13,7 @@ namespace TakeXml.Infrastructure
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+        public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration, bool enableHostedServices = true)
         {
             services.AddDbContext<TakeXmlDbContext>(options => options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
 
@@ -24,8 +24,10 @@ namespace TakeXml.Infrastructure
             services.AddScoped<IMessagePublisher, MessagePublisher>();
             services.AddScoped<IFileStorage, LocalFileStorage>();
             services.AddScoped<IXmlFileRepository, XmlFileRepository>();
-
-            services.AddHostedService<MessageConsumer>();
+            if (enableHostedServices)
+            {
+                services.AddHostedService<MessageConsumer>();
+            }
 
             return services;
         }

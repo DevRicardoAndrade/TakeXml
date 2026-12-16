@@ -6,6 +6,9 @@
     <File Path=".gitignore" />
     <File Path="Dockerfile" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="../TakeXml.Api.Tests/TakeXml.Api.Tests.csproj" Id="650b6d83-05db-46f6-a3bb-90bd5b62f96f" />
+  </Folder>
   <Project Path="docker-compose.dcproj">
     <Build />
   </Project>

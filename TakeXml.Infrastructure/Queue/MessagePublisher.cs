@@ -50,7 +50,7 @@ namespace TakeXml.Infrastructure.Queue
         public async ValueTask DisposeAsync()
         {
             await _semaphore.WaitAsync();
-            await _manager.CloseAndClearAsync();
+            await _manager.DisposeAsync();
         }
     }
 }
